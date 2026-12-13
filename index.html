@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDProject | Проверки</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+    :root {
+        --bg: #030305;
+        --panel: #0c0c12;
+        --border: #1f1f2e;
+        --accent1: #e61e4d;
+        --accent2: #8b5cf6;
+        --accent3: #3b82f6;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --text: #ffffff;
+        --text-muted: #8888a0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; user-select: none; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+    /* Анимированный градиент на фоне */
+    .bg-glow {
+        position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .glow1 {
+        position: absolute; width: 800px; height: 800px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(230, 30, 77, 0.15), transparent 70%);
+        top: -300px; left: -300px; animation: float1 15s ease-in-out infinite;
+    }
+    .glow2 {
+        position: absolute; width: 600px; height: 600px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(139, 92, 246, 0.15), transparent 70%);
+        bottom: -200px; right: -200px; animation: float2 20s ease-in-out infinite;
+    }
+    @keyframes float1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(100px, 50px); } }
+    @keyframes float2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-100px, -50px); } }
+
+    /* --- Шапка --- */
+    header {
+        height: 80px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 60px; background: rgba(3, 3, 5, 0.7);
+        backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+        position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; cursor: pointer; }
+    .logo span { background: linear-gradient(90deg, var(--accent1), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    nav { display: flex; gap: 40px; }
+    nav a { color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 600; transition: 0.2s; position: relative; }
+    nav a:hover, nav a.active { color: var(--text); }
+    nav a.active::after {
+        content: ''; position: absolute; bottom: -30px; left: 0; width: 100%; height: 2px;
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    }
+
+    /* --- Основной контент --- */
+    .main-content {
+        flex: 1; display: flex; justify-content: center; align-items: center;
+        position: relative; padding: 60px 20px; z-index: 1;
+    }
+
+    .card {
+        background: rgba(12, 12, 18, 0.8); backdrop-filter: blur(20px);
+        border: 1px solid var(--border); border-radius: 24px; padding: 60px;
+        max-width: 900px; width: 100%; position: relative;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+        display: grid; grid-template-columns: 1fr 1fr; gap: 50px;
+    }
+    
+    /* Псевдоэлемент для градиентной рамки */
+    .card::before {
+        content: ''; position: absolute; inset: -1px; border-radius: 24px;
+        background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+        z-index: -1; opacity: 0.3;
+    }
+
+    /* Левая часть (Инфо) */
+    .info-section { display: flex; flex-direction: column; justify-content: center; }
+    
+    .icon-box {
+        width: 70px; height: 70px; background: linear-gradient(135deg, var(--accent1), var(--accent2));
+        border-radius: 18px; display: flex; align-items: center; justify-content: center;
+        margin-bottom: 25px; box-shadow: 0 10px 30px rgba(230, 30, 77, 0.3);
+    }
+    .icon-box svg { width: 32px; height: 32px; fill: white; }
+
+    .info-section h1 { font-size: 36px; font-weight: 900; margin-bottom: 15px; letter-spacing: -1px; line-height: 1.1; }
+    .info-section p { color: var(--text-muted); font-size: 15px; line-height: 1.7; margin-bottom: 30px; }
+
+    .features-list { display: flex; flex-direction: column; gap: 15px; }
+    .feat-item { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; color: #ccc; }
+    .feat-item svg { width: 18px; height: 18px; fill: var(--success); flex-shrink: 0; }
+
+    /* Правая часть (Действие) */
+    .action-section { display: flex; flex-direction: column; justify-content: center; }
+
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+    .spec-item { background: #08080c; border: 1px solid var(--border); padding: 15px; border-radius: 12px; transition: 0.2s; }
+    .spec-item:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-2px); }
+    .spec-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.5px; }
+    .spec-value { font-size: 15px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #fff; }
+
+    .btn-download {
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        width: 100%; padding: 22px; background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        color: white; text-decoration: none; border-radius: 14px; font-size: 18px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+        box-shadow: 0 10px 30px rgba(230, 30, 77, 0.3); cursor: pointer; border: none; position: relative; overflow: hidden;
+    }
+    .btn-download::before {
+        content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+    .btn-download:hover::before { left: 100%; }
+    .btn-download:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(230, 30, 77, 0.5); }
+    .btn-download:active { transform: translateY(0); }
+    .btn-download:disabled { background: #27272a; box-shadow: none; cursor: not-allowed; transform: none; opacity: 0.7; }
+
+    /* Прогресс загрузки */
+    .progress-wrapper { display: none; margin-top: 20px; background: #08080c; padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .progress-wrapper.active { display: block; animation: fadeIn 0.3s ease; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .progress-text { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .progress-track { height: 8px; background: #1a1a24; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); transition: width 0.3s ease; border-radius: 4px; }
+
+    /* Подвал */
+    footer {
+        padding: 30px; text-align: center; color: #444; font-size: 13px;
+        border-top: 1px solid var(--border); background: rgba(3,3,5,0.8); z-index: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .card { grid-template-columns: 1fr; padding: 40px; }
+        header { padding: 0 20px; }
+        nav { display: none; }
+    }
+</style>
+</head>
+<body>
+
+    <!-- Фоновые градиенты -->
+    <div class="bg-glow">
+        <div class="glow1"></div>
+        <div class="glow2"></div>
+    </div>
+
+    <header>
+        <div class="logo">DD<span>PROJECT</span></div>
+        <nav>
+            <a href="#">Главная</a>
+            <a href="#">Tools</a>
+            <a href="#" class="active">Проверки</a>
+            <a href="#">Наши сети</a>
+        </nav>
+    </header>
+
+    <div class="main-content">
+        <div class="card">
+            <!-- Левая часть -->
+            <div class="info-section">
+                <div class="icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                </div>
+                <h1>SDKChecker</h1>
+                <p>Профессиональная утилита для комплексной проверки игроков на наличие запрещенных модификаций, скрытых инжектов и следов использования читов. Глубокий анализ памяти и HWID.</p>
+                
+                <div class="features-list">
+                    <div class="feat-item">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        Сканирование памяти в реальном времени
+                    </div>
+                    <div class="feat-item">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        Обнаружение скрытых DLL и инжектов
+                    </div>
+                    <div class="feat-item">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        Проверка HWID по базам банов
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая часть -->
+            <div class="action-section">
+                <div class="specs">
+                    <div class="spec-item">
+                        <div class="spec-label">Версия</div>
+                        <div class="spec-value">v3.4.0</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Статус</div>
+                        <div class="spec-value" style="color: var(--success);">Undetected</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Размер</div>
+                        <div class="spec-value">4.2 MB</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Формат</div>
+                        <div class="spec-value">ZIP</div>
+                    </div>
+                </div>
+
+                <button class="btn-download" id="dlBtn" onclick="startDownload()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span id="btnText">Скачать SDKChecker.zip</span>
+                </button>
+
+                <div class="progress-wrapper" id="progressWrapper">
+                    <div class="progress-text">
+                        <span id="progressStatus">Подготовка...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 DDProject. Все права защищены. Используйте инструменты с умом.
+    </footer>
+
+<script>
+    function startDownload() {
+        const btn = document.getElementById('dlBtn');
+        const btnText = document.getElementById('btnText');
+        const wrapper = document.getElementById('progressWrapper');
+        const fill = document.getElementById('progressFill');
+        const percentText = document.getElementById('progressPercent');
+        const statusText = document.getElementById('progressStatus');
+
+        btn.disabled = true;
+        btnText.innerText = 'Загрузка...';
+        wrapper.classList.add('active');
+
+        let progress = 0;
+        
+        const interval = setInterval(() => {
+            progress += Math.random() * 12;
+            if (progress > 100) progress = 100;
+            
+            fill.style.width = progress + '%';
+            percentText.innerText = Math.floor(progress) + '%';
+            
+            if (progress < 30) statusText.innerText = 'Подключение к серверу...';
+            else if (progress < 70) statusText.innerText = 'Скачивание архива...';
+            else if (progress < 100) statusText.innerText = 'Проверка целостности...';
+
+            if (progress >= 100) {
+                clearInterval(interval);
+                statusText.innerText = 'Скачивание завершено';
+                statusText.style.color = 'var(--success)';
+                btnText.innerText = 'Скачано успешно';
+                
+                triggerFileDownload('SDKChecker.zip', 'PK\x03\x04'); 
+                
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btnText.innerText = 'Скачать SDKChecker.zip';
+                    wrapper.classList.remove('active');
+                    fill.style.width = '0%';
+                    percentText.innerText = '0%';
+                    statusText.innerText = 'Подготовка...';
+                    statusText.style.color = 'var(--text-muted)';
+                }, 3000);
+            }
+        }, 150);
+    }
+
+    function triggerFileDownload(filename, content) {
+        const blob = new Blob([content], { type: 'application/zip' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
+</script>
+
+</body>
+</html>
